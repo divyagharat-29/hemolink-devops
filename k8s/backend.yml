@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bb-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bb-backend
+  template:
+    metadata:
+      labels:
+        app: bb-backend
+    spec:
+      containers:
+      - name: bb-backend
+        image: anuragspit25/bb-backend:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: DB_URL
+          valueFrom:
+            secretKeyRef:
+              name: hemolink-secrets
+              key: DB_URL
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: hemolink-secrets
+              key: DB_USER
+        - name: DB_PASS
+          valueFrom:
+            secretKeyRef:
+              name: hemolink-secrets
+              key: DB_PASS
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: hemolink-secrets
+              key: JWT_SECRET
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+spec:
+  selector:
+    app: bb-backend
+  type: NodePort
+  ports:
+  - port: 8080
+    targetPort: 8080
+    nodePort: 30080
